@@ -135,16 +135,6 @@ def test_policy_questions_find_the_right_section(
 
 # The RAG demo questions -------------------------------------------------------------
 
-# Accident descriptions where the car was hit by another vehicle while parked:
-# the planted ones and the random library's own.
-HIT_WHILE_PARKED = (
-    *PARKING_LOT_DESCRIPTIONS,
-    "parking lot while I was inside",
-    "While I was parked outside",
-    "pulling up to the next pump hit my rear door",
-    "In the morning the driver's side was caved in",
-)
-
 
 def search_claims_by_meaning(reader, question: str, **filters) -> list[str]:
     with reader.cursor(row_factory=dict_row) as cursor:
@@ -159,16 +149,15 @@ def search_claims_by_meaning(reader, question: str, **filters) -> list[str]:
     return [row["matched_text"] for row in rows]
 
 
-def test_the_parking_lot_demo_finds_cars_hit_while_parked(embedded, reader):
-    # None of the matches needs the word "supermarket": that's the point of RAG.
-    # Checked by hand on full data too, where it finds 10 out of 10.
+def test_the_parking_lot_demo_finds_the_six_planted_claims(embedded, reader):
+    # None of the six says "supermarket": that's the point of RAG. Checked by
+    # hand on full data too, where all six are in the top 10 as well.
     found = search_claims_by_meaning(
         reader,
         "Find claims where the car was hit while parked at a supermarket",
         claim_type="collision",
     )
-    hits = [text for text in found if any(phrase in text for phrase in HIT_WHILE_PARKED)]
-    assert len(hits) >= 8, found
+    assert set(PARKING_LOT_DESCRIPTIONS) <= set(found[:10]), found
 
 
 def test_a_notes_search_finds_injuries(embedded, reader):
