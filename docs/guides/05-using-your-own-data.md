@@ -1,4 +1,6 @@
-# Guide 6: using this with your own data
+# Guide 5: using this with your own data
+
+This is the guide for [video 5 on YouTube](https://www.youtube.com/@CodeExpressAI).
 
 This project stands in for a common real situation: a company wants its AI assistants to answer questions from data it already has. This page explains how to do that safely with the same design, and lists everything the design can't protect against, in one place.
 

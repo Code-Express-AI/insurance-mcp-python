@@ -544,7 +544,7 @@ That's safe because nothing else lives in `mcp`: the tables, the helpers and the
 
 **Status:** Agreed (Liam, 2026-11-18)
 
-**The problem:** video 5 adds a table (the adjusters' manual, searched by meaning) on camera. Until now a new table went in `020_schema.sql` and needed `setup_db`, which makes the data again, empties the audit log and removes the embeddings. Liam's bar: "create a new table, load some data, add a function: then we're done", not a migration tool.
+**The problem:** video 4 adds a table (the adjusters' manual, searched by meaning) on camera. Until now a new table went in `020_schema.sql` and needed `setup_db`, which makes the data again, empties the audit log and removes the embeddings. Liam's bar: "create a new table, load some data, add a function: then we're done", not a migration tool.
 
 **The fix: one more file, run by both commands.**
 
