@@ -84,7 +84,7 @@ def test_a_file_with_an_error_changes_nothing(admin, admin_url, tmp_path):
 def test_an_added_table_loads_and_keeps_its_rows_when_the_update_runs_again(
     admin, admin_url, reader, tmp_path
 ):
-    # What video 5 does: a new table in 070_added_tables.sql, loaded without a rebuild.
+    # What video 4 does: a new table in 070_added_tables.sql, loaded without a rebuild.
     added = tmp_path / "070_added_tables.sql"
     added.write_text(
         ADDED_TABLES_FILE.read_text()
