@@ -29,7 +29,7 @@ Each assistant reads only its own folder: Copilot reads `.github/skills/`, Claud
 
 No extra pointers go in `.github/copilot-instructions.md` or a committed `CLAUDE.md`. If rehearsals show an assistant not picking up the skill, we add them then.
 
-**No run without the skill** (dropped by Liam on 2026-11-22): video 5 was to ask the same thing twice, with the skill switched off and then on, on a `video-5-without-skill` branch. Dropped because it's too much for one 10-minute video, whose focus is RAG and pgvector. Video 5 uses the skill as video 3 does.
+**No run without the skill** (dropped by Liam on 2026-11-22): the RAG video (then video 5) was to ask the same thing twice, with the skill switched off and then on, on a `video-5-without-skill` branch. Dropped because it's too much for one 10-minute video, whose focus is RAG and pgvector. The RAG video uses the skill as video 3 does.
 
 ## 2. What the skill covers (Agreed)
 
@@ -56,17 +56,17 @@ Two reasons. The skill stays true when tools are added or changed. And it doesn'
 
 ## 5. Docs it doesn't touch (Agreed)
 
-The skill doesn't update the tool tables in `server-spec.md`, `database-spec.md` or the guides. They describe the tools the repo ships with. The `video-3-done` and `video-5-done` branches update them by hand.
+The skill doesn't update the tool tables in `server-spec.md`, `database-spec.md` or the guides. They describe the tools the repo ships with. The `video-3-done` and `video-4-done` branches update them by hand.
 
 ## 6. How we know it works (Agreed)
 
 There's no automated test for a skill. It's tested by use:
 
-- **Rehearse from a fresh clone, more than once, on each assistant**, with video 3's and video 5's requests, including on Copilot's free plan. Check both fit inside the free plan's monthly limit.
+- **Rehearse from a fresh clone, more than once, on each assistant**, with video 3's and video 4's requests, including on Copilot's free plan. Check both fit inside the free plan's monthly limit.
 - **Each run must:** stop after the plan, follow the steps in order, finish with `uv run pytest` green, and end on the review list.
 - **Write down what went wrong** in each run, and fix the skill, not the tests.
 
-**Rehearsed so far:** with video 3's request, on Copilot's free plan (November 19 and 22, 2026) and on Claude Code (November 22, 2026, from a fresh clone). Each run stopped after the plan, passed every test and worked first time. The Claude Code run added a 20-policy cap with its own test, and handed the update, restart and reconnect to the human, as step 9 says. With video 5's request, on Claude Code (November 22, 2026, in the same copy as its video 3 run): the same, with the real-model tests passing too. Not yet: video 5's request on Copilot, or the free plan's monthly limit.
+**Rehearsed so far:** with video 3's request, on Copilot's free plan (November 19 and 22, 2026) and on Claude Code (November 22, 2026, from a fresh clone). Each run stopped after the plan, passed every test and worked first time. The Claude Code run added a 20-policy cap with its own test, and handed the update, restart and reconnect to the human, as step 9 says. With video 4's request (then video 5), on Claude Code (November 22, 2026, in the same copy as its video 3 run): the same, with the real-model tests passing too. Not yet: video 4's request on Copilot, or the free plan's monthly limit.
 
 ## Known limits
 
