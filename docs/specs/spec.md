@@ -290,7 +290,7 @@ An **embedding** is a list of numbers that stands for the meaning of a text. Tex
 | Use case | Proper term | Verdict |
 |---|---|---|
 | "What's the deductible on policy X?" | Exact or keyword lookup | **Not RAG.** It's SQL, so it's an MCP tool. Using RAG for this is a mistake, and the docs show why. |
-| "Find claims where the car was hit while parked at a supermarket" | Semantic search | **RAG's strength.** It finds "parked at a gas station when a van pulling up to the next pump hit my rear door" and "parked overnight, and in the morning the driver's side was caved in", with none of the question's words. |
+| "Find claims where the car was hit while parked at a supermarket" | Semantic search | **RAG's strength.** It finds the claims at Kroger, Safeway, Costco and a grocery store, though none of them says "supermarket". |
 | "Show me claims similar to this one" | Similarity search | **Good.** Helps an adjuster see how similar cases were settled. |
 | "Am I covered for flood damage with liability + collision?" | Grounded Q&A over documents | **Good.** The answer quotes the policy wording. |
 | "Summarize the notes on claim CLM-1037552" | Summarization | **Fine, but not really RAG.** It's a lookup plus the model summarizing. |

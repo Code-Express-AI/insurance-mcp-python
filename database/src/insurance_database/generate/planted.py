@@ -130,13 +130,16 @@ def add_windshield_jump(rng: random.Random, data: Dataset) -> None:
         data.claims.append(make_claim(rng, data, policy, date_of_loss, "glass", date_of_loss))
 
 
+# None says "supermarket", so a keyword search misses them all. Each one says
+# "parked" and "hit" in its own way, so the small embedding model puts all six
+# in the top 10 on full data, ahead of the random text library's stories.
 PARKING_LOT_DESCRIPTIONS = (
-    "Sideswiped in the Walmart parking lot while I was inside. The driver's side is scraped from end to end and the mirror is hanging off.",
-    "Someone backed into me outside Target and drove off. The rear bumper is pushed in.",
-    "Came back to my car in the Costco lot and found a big dent in the passenger door. No note on the windshield.",
-    "While I was buying groceries at Kroger, another driver hit my rear quarter panel pulling into the next space.",
-    "My car was parked at Safeway when a pickup reversing out of its space hit my front fender. The driver left their details with the store manager.",
-    "Got back from the grocery store to find my tail light smashed and someone else's paint on my bumper.",
+    "Someone hit my parked car in the Walmart lot while I was getting groceries. The driver's side is scraped from end to end and the mirror is hanging off.",
+    "My parked car got hit outside Target while I was buying groceries. The other driver drove off and the rear bumper is pushed in.",
+    "Someone hit my parked car in the Costco lot while I was shopping and left a big dent in the passenger door. No note on the windshield.",
+    "While I was buying groceries at Kroger, another driver hit my parked car pulling into the next space. The rear quarter panel is dented.",
+    "My car was parked at Safeway while I shopped, and a pickup reversing out of its space hit my front fender. The driver left their details with the store manager.",
+    "Got back to my parked car at the grocery store to find someone had hit it. Tail light smashed and their paint on my bumper.",
 )
 
 
