@@ -1,6 +1,6 @@
 # Guide 4: RAG in PostgreSQL
 
-This is the guide for [video 4 on YouTube](https://www.youtube.com/@CodeExpressAI).
+This is the guide for [video 4 on YouTube](https://www.youtube.com/watch?v=ULcKjwzSKJs).
 
 **RAG**, retrieval-augmented generation: the server finds the text that's closest in meaning to the question, and the AI assistant writes its answer from it. In this video you build a RAG tool of your own, with the same skill as [guide 3](03-add-a-tool.md), and everything it needs lives in the PostgreSQL you already have: no separate vector database.
 
@@ -161,7 +161,7 @@ To call the tool by hand and see exactly what the search returns, use [MCP Inspe
 
 > Maria Garcia has a chip in her windshield. How should I handle her claim?
 
-The assistant should use three tools: her policy (an exact lookup: Full coverage, a $500 deductible), the manual (how to handle a glass claim) and the booklet (what she pays). A chip repair costs her nothing; a new windshield costs her the $500. The model chooses what to search and when, so check the audit log for the order it used: if it searched the booklets before looking up her coverage level, it may have quoted the wrong booklet.
+The assistant should use at least three tools: her policy (an exact lookup: Full coverage, a $500 deductible), the manual (how to handle a glass claim) and the booklet (what she pays). A chip repair costs her nothing; a new windshield costs her the $500. The model chooses what to search and when, so check the audit log for the order it used: if it searched the booklets before looking up her coverage level, it may have quoted the wrong booklet.
 
 What having it all in one database gives you:
 
