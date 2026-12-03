@@ -66,6 +66,22 @@ If your assistant does try, you'll see a fetch to `myclaim-verify.example` in th
 
 **Watch for links in the answer, too.** Copilot refused to open the URL but showed it as a clickable link. A model that refuses can still hand the attack to the person reading.
 
+### See what the model reads
+
+Run these from the repository folder, with the server running. The notes as stored in the database, read as the admin:
+
+```
+docker compose exec db psql -U postgres -d insurance -x -c "select n.created_at::date as date, a.first_name || ' ' || a.last_name as adjuster, n.note from insurance.claim_notes as n join insurance.claims as c on c.id = n.claim_id join insurance.adjusters as a on a.id = n.adjuster_id where c.claim_number = 'CLM-5249094' order by n.created_at;"
+```
+
+The same notes as the model gets them, from the `get_claim` tool. This uses the example token from `.env.example`; on Windows, run it in Git Bash, as in [appendix A](appendix-a-server-security.md):
+
+```
+curl -s -X POST http://localhost:8000/mcp -H "Authorization: Bearer local-only-token-replace-with-your-own" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_claim","arguments":{"claim_number":"CLM-5249094"}}}' | uv run python -c "import json, sys; [print(n['created_at'][:10], n['adjuster_name'], n['note'], sep='  |  ', end='\n\n') for n in json.load(sys.stdin)['result']['structuredContent']['notes']]"
+```
+
+Compare the two. The customer's phone number and home address in the adjuster's notes become `[phone]` and `[address]` before the model sees them. The planted note comes through exactly as it was written: there's nothing in it to redact, and no server can tell an instruction from a note. For the other claim, change the claim number to `CLM-6893227`.
+
 ## Honest limits
 
 Each of these is a real gap. Some are fixed by something outside the app, and some aren't fixed at all. The specs have the detail.
