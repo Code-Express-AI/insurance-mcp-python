@@ -132,3 +132,7 @@ Each of these is a real gap. Some are fixed by something outside the app, and so
 - **Rate limits are counted in memory,** per server process. A restart resets them, and several servers behind a load balancer would each count separately and need a shared store. ([server-spec.md](../specs/server-spec.md), decision 7)
 - **Slow-sending attacks and floods of connections** are a job for a reverse proxy in front of a hosted server, not for the app. Locally, the server only listens on `127.0.0.1`, so they don't apply. ([server-spec.md](../specs/server-spec.md), decision 14)
 - **The tokens are in plain text** in `.env` and in each AI client's configuration, in your home folder. Locally that's acceptable, because the server only listens on `127.0.0.1`. A hosted server needs its tokens in a secrets store. ([server-spec.md](../specs/server-spec.md), decision 5)
+
+## Next
+
+The email and phone can't leak because of security built in at every layer. The two appendices go through all of it: [appendix A](appendix-a-server-security.md) covers the server (tokens, rate limits, host checks and argument checks), and [appendix B](appendix-b-database-security.md) the database (the role that can't read a table, row-level security, masking and redaction, and the audit log).
