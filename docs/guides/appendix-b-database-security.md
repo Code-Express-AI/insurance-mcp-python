@@ -456,4 +456,4 @@ uv run pytest -m full_data
 
 ## Next
 
-[Using this with your own data](05-using-your-own-data.md) explains how to point the same design at a real company's data, and lists the honest limits in one place.
+[Using this with your own data](using-your-own-data.md) explains how to point the same design at a real company's data, and [guide 5](05-prompt-injection.md#honest-limits) lists the honest limits in one place.

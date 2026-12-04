@@ -293,4 +293,4 @@ The tests start the server inside the test process, with no network port, and ta
 
 [Appendix B](appendix-b-database-security.md) goes deep on the database: the role that can't read a table, the tables themselves, row-level security, and the audit log.
 
-[Using this with your own data](05-using-your-own-data.md) explains how to point the same design at a real company's data, and lists the honest limits in one place.
+[Using this with your own data](using-your-own-data.md) explains how to point the same design at a real company's data, and [guide 5](05-prompt-injection.md#honest-limits) lists the honest limits in one place.
