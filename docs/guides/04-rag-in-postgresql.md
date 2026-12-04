@@ -200,7 +200,7 @@ Counts, amounts and exact lookups are SQL questions, and the exact tools answer 
 - **Wording matters.** The model is small. "Find claims where the car was hit while parked at a supermarket" works much better than "hit while parked at a supermarket". If a search looks poor, ask again in a full sentence.
 - **The same story can come back several times.** The claim text is built from templates with a different street or store each time. Real claim text is far more varied.
 - **Results are redacted like everything else.** Phone numbers and emails in the text come back as `[phone]` and `[email]`, and the customer's street address as `[address]`. The embeddings are made from this redacted text too.
-- **Every search is exact, with no vector index.** That's fast enough for 100,000 texts. At millions of rows, see the honest limits in [guide 5](05-using-your-own-data.md#search-by-meaning-rag).
+- **Every search is exact, with no vector index.** That's fast enough for 100,000 texts. At millions of rows, see the honest limits in [guide 5](05-prompt-injection.md#search-by-meaning-rag).
 
 ## If something goes wrong
 

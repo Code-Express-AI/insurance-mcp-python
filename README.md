@@ -164,11 +164,11 @@ You have a working system. The [video series](https://www.youtube.com/@CodeExpre
 | 2 | [Watch](https://www.youtube.com/watch?v=5WyAxgzRp7g) (6:28) | [SQL injection and prompt injection](docs/guides/02-sql-injection-and-prompt-injection.md) | Two 2025 attacks on PostgreSQL MCP servers, and why this server can't go the same way: the AI never writes SQL, and the server's database login can't read a single table |
 | 3 | [Watch](https://www.youtube.com/watch?v=DexVUa_PI9k) (7:28) | [Add a tool](docs/guides/03-add-a-tool.md) | Development lab 1: learn how to generate code with AI using 'code generation templates' as skills. Add your own tool with Copilot or Claude Code: one PostgreSQL function, one grant, a Python tool, and the tests that keep it safe |
 | 4 | [Watch](https://www.youtube.com/watch?v=ULcKjwzSKJs) (9:11) | [RAG in PostgreSQL](docs/guides/04-rag-in-postgresql.md) | Development lab 2: add your own RAG tool with the same skill as video 3: a new table of text, embedded and searched by meaning. Embeddings, the model, and why you probably don't need a separate vector database |
-| 5 | Coming soon | [Using this with your own data](docs/guides/05-using-your-own-data.md) | The security on one page, prompt injection and the lethal trifecta, and how you'd take it further |
+| 5 | Coming soon | [Prompt injection and honest limits](docs/guides/05-prompt-injection.md) | Prompt injection and the lethal trifecta, tried live on planted claim notes, and every honest limit in one place |
 | A | Coming soon | [Server security](docs/guides/appendix-a-server-security.md) | Appendix, deep dive: tokens, rate limits, host checks and argument checks, with each attack fired live |
 | B | Coming soon | [Database security](docs/guides/appendix-b-database-security.md) | Appendix, deep dive: a database role that can't read a single table, row-level security, masking and redaction, and the tamper-evident audit log |
 
-[Using this with your own data](docs/guides/05-using-your-own-data.md) explains how to apply this to a real company's data, and lists the honest limits in one place. The specs in [docs/specs/](docs/specs/spec.md) record every design decision, and why it was made.
+[Using this with your own data](docs/guides/using-your-own-data.md) explains how to apply this to a real company's data, and [guide 5](docs/guides/05-prompt-injection.md#honest-limits) lists the honest limits in one place. The specs in [docs/specs/](docs/specs/spec.md) record every design decision, and why it was made.
 
 ## Tested with
 
