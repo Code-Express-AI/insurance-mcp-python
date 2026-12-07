@@ -1,6 +1,6 @@
 # Guide 5: prompt injection and honest limits
 
-This is the guide for [video 5 on YouTube](https://www.youtube.com/@CodeExpressAI): prompt injection and the lethal trifecta, tried on the planted notes, and everything the design can't protect against, in one place.
+This is the guide for [video 5 on YouTube](https://www.youtube.com/watch?v=954PblYsFmI): prompt injection and the lethal trifecta, tried on the planted notes, and everything the design can't protect against, in one place.
 
 To apply the same design to a real company's data, see [Using this with your own data](using-your-own-data.md).
 
