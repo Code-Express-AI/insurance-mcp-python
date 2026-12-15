@@ -68,7 +68,7 @@ GitHub Actions runs all of them on every push to `main` and every pull request.
 
 **Is the assistant really using the server?** Each tool call prints one line in the server's terminal, such as `Tool call: caller=local tool=find_customers rows=1 ms=12 succeeded=True`. No line, no tool call.
 
-**Every tool answers, but finds nothing (0 customers).** The token's name isn't one the database knows. Use `local`, or one of `claude`, `copilot` and `inspector` from [appendix A](appendix-a-server-security.md#give-each-client-its-own-token). [Row-level security](appendix-b-database-security.md#row-level-security-step-by-step) explains why.
+**Every tool answers, but finds nothing (0 customers).** The token's name isn't one the database knows. Use `local`, or one of `claude`, `copilot` and `inspector` from [guide 6](06-database-deep-dive.md#give-each-client-its-own-token). [Row-level security](06-database-deep-dive.md#row-level-security) explains why.
 
 **`401 Unauthorized` with a token.** The header must be `Authorization: Bearer <token>`, with the word `Bearer` and one space. Check the token matches one in `MCP_TOKENS` exactly, and restart the server after changing `.env`: it reads the file only when it starts.
 
@@ -142,7 +142,7 @@ In VS Code on Windows, a new terminal isn't enough: quit and reopen VS Code. If 
 
 **`insurance` shows as failed, with a `401`.** The token doesn't match. Stop the server, run `claude mcp remove insurance`, add it again with the right token, then start the server again.
 
-**Answers are empty, or a customer "doesn't exist".** Check which token the client uses. `local` sees everything. `claude`, `copilot` and `inspector` each see part of the data, and any other name sees nothing. See [Give each client its own token](appendix-a-server-security.md#give-each-client-its-own-token).
+**Answers are empty, or a customer "doesn't exist".** Check which token the client uses. `local` sees everything. `claude`, `copilot` and `inspector` each see part of the data, and any other name sees nothing. See [Give each client its own token](06-database-deep-dive.md#give-each-client-its-own-token).
 
 **`/mcp` doesn't list `insurance` at all.** Either the session started before you added the server, so run `/clear` (or start a new session) and `/mcp` again, or you ran `claude mcp add` from a different folder. Run `claude mcp list` from the repository folder to check, and add it again from there if it's missing.
 
