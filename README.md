@@ -106,9 +106,9 @@ No tool can change a claim, and even if one tried, the database wouldn't let it.
 | 1 | **Who can call** | Every request needs a named bearer token, and is refused if it's addressed to an unexpected host name or comes from a web page. | [Appendix A](docs/guides/appendix-a-server-security.md) |
 | 2 | **How often** | Each caller has a limit per minute. | [Appendix A](docs/guides/appendix-a-server-security.md) |
 | 3 | **What they can ask** | 13 fixed, read-only tools, with every argument checked. There's no tool that runs SQL. | [Appendix A](docs/guides/appendix-a-server-security.md) |
-| 4 | **What the database allows** | `mcp_reader` can't read a single table. It can only run the functions it's been granted, one per tool, each with fixed columns and a row limit. Row-level security then returns only the customers in the caller's states. | [Appendix B](docs/guides/appendix-b-database-security.md) |
-| 5 | **What can leak** | Emails and driver's license numbers are masked. Phone numbers, emails and the customer's street address in free text are redacted. Internal ids never leave the database, and unexpected errors become a generic message. | [Appendix B](docs/guides/appendix-b-database-security.md) |
-| 6 | **What's recorded** | Every tool call goes into an append-only audit log with a hash chain, so tampering can be detected. If the audit row can't be written, the answer isn't returned. | [Appendix B](docs/guides/appendix-b-database-security.md) |
+| 4 | **What the database allows** | `mcp_reader` can't read a single table. It can only run the functions it's been granted, one per tool, each with fixed columns and a row limit. Row-level security then returns only the customers in the caller's states. | [Guide 6](docs/guides/06-database-deep-dive.md) |
+| 5 | **What can leak** | Emails and driver's license numbers are masked. Phone numbers, emails and the customer's street address in free text are redacted. Internal ids never leave the database, and unexpected errors become a generic message. | [Database reference](docs/guides/database-reference.md#the-tables) |
+| 6 | **What's recorded** | Every tool call goes into an append-only audit log with a hash chain, so tampering can be detected. If the audit row can't be written, the answer isn't returned. | [Guide 6](docs/guides/06-database-deep-dive.md#the-audit-log) |
 
 More questions to try, the tests, and a fix for every step are in [guide 1](docs/guides/01-quickstart-help.md). Stuck? Start there.
 
@@ -156,7 +156,7 @@ Stopping it with `Ctrl+C` is fine: run it again and it carries on where it stopp
 
 ## See it all on YouTube
 
-You have a working system. The [video series](https://www.youtube.com/playlist?list=PLMNloabBsI9k) builds on it: how it's kept safe, two tools of your own added with an AI assistant, then two deep dives for anyone who wants the detail.
+You have a working system. The [video series](https://www.youtube.com/playlist?list=PLMNloabBsI9k) builds on it: how it's kept safe, two tools of your own added with an AI assistant, then a deep dive into the database for anyone who wants the detail.
 
 | # | Video | Guide | What's in it |
 |---|---|---|---|
@@ -165,8 +165,8 @@ You have a working system. The [video series](https://www.youtube.com/playlist?l
 | 3 | [Watch](https://www.youtube.com/watch?v=DexVUa_PI9k) (7:28) | [Add a tool](docs/guides/03-add-a-tool.md) | Development lab 1: learn how to generate code with AI using 'code generation templates' as skills. Add your own tool with Copilot or Claude Code: one PostgreSQL function, one grant, a Python tool, and the tests that keep it safe |
 | 4 | [Watch](https://www.youtube.com/watch?v=ULcKjwzSKJs) (9:11) | [RAG in PostgreSQL](docs/guides/04-rag-in-postgresql.md) | Development lab 2: add your own RAG tool with the same skill as video 3: a new table of text, embedded and searched by meaning. Embeddings, the model, and why you probably don't need a separate vector database |
 | 5 | [Watch](https://www.youtube.com/watch?v=954PblYsFmI) (6:46) | [Prompt injection and honest limits](docs/guides/05-prompt-injection.md) | Prompt injection and the lethal trifecta, tried live on planted claim notes, and every honest limit in one place |
-| A | Coming soon | [Server security](docs/guides/appendix-a-server-security.md) | Appendix, deep dive: tokens, rate limits, host checks and argument checks, with each attack fired live |
-| B | Coming soon | [Database security](docs/guides/appendix-b-database-security.md) | Appendix, deep dive: a database role that can't read a single table, row-level security, masking and redaction, and the tamper-evident audit log |
+| 6 | Coming soon | [Database deep dive](docs/guides/06-database-deep-dive.md) | Row-level security, so Claude Code and Copilot ask the same question and get different answers, and a tamper-evident audit log |
+| A | No video | [Server security](docs/guides/appendix-a-server-security.md) | Appendix: tokens, rate limits, host checks and argument checks, with a few attacks to fire yourself |
 
 [Using this with your own data](docs/guides/using-your-own-data.md) explains how to apply this to a real company's data, and [guide 5](docs/guides/05-prompt-injection.md#honest-limits) lists the honest limits in one place. The specs in [docs/specs/](docs/specs/spec.md) record every design decision, and why it was made.
 
