@@ -135,4 +135,4 @@ Each of these is a real gap. Some are fixed by something outside the app, and so
 
 ## Next
 
-The email and phone can't leak because of security built in at every layer. The two appendices go through all of it: [appendix A](appendix-a-server-security.md) covers the server (tokens, rate limits, host checks and argument checks), and [appendix B](appendix-b-database-security.md) the database (the role that can't read a table, row-level security, masking and redaction, and the audit log).
+The email and phone can't leak because of security built in at every layer. [Guide 6](06-database-deep-dive.md), which the video calls appendix B, goes deep on the database: row-level security and the audit log. [Appendix A](appendix-a-server-security.md) covers the server: tokens, rate limits, host checks and argument checks.
