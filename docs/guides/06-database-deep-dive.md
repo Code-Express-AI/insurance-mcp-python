@@ -1,6 +1,6 @@
 # Guide 6: database deep dive
 
-This is the guide for video 6, coming soon on YouTube (video 5 calls it appendix B): row-level security, so each AI assistant sees only its own customers, and an audit log that shows when someone has tampered with it.
+This is the guide for [video 6 on YouTube](https://www.youtube.com/watch?v=2cT9HTYrKJc) (video 5 calls it appendix B): row-level security, so each AI assistant sees only its own customers, and an audit log that shows when someone has tampered with it.
 
 You need the [quickstart](../../README.md#quickstart-part-1-mcp) done. The table diagram, the database settings and more attacks to try are in the [database reference](database-reference.md).
 
