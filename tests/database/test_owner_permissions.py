@@ -50,9 +50,9 @@ def test_a_stable_function_cannot_write(admin):
         """
         create function mcp.stable_writer() returns void language plpgsql stable as $$
         begin
-            insert into insurance.audit_log (occurred_at, caller, tool_name, arguments,
-                                             succeeded, row_hash)
-            values (now(), 'x', 'x', '{}', true, 'x');
+            insert into insurance.audit_log (occurred_at, caller, caller_key, tool_name,
+                                             arguments, succeeded, row_hash)
+            values (now(), 'x', 'x', 'x', '{}', true, 'x');
         end;
         $$
         """

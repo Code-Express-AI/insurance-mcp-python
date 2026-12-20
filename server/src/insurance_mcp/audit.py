@@ -15,6 +15,7 @@ from psycopg import errors
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
+from insurance_mcp.auth import Caller
 from insurance_mcp.db import call_function
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ GENERIC_ERROR = "The database could not complete this request."
 
 async def audited_call(
     pool: AsyncConnectionPool,
-    caller: str,
+    caller: Caller,
     function: str,
     arguments: dict[str, Any],
     audit_arguments: dict[str, Any] | None = None,
@@ -41,7 +42,7 @@ async def audited_call(
     rows = None
     error = None
     try:
-        rows = await call_function(pool, caller, function, arguments)
+        rows = await call_function(pool, caller.key, function, arguments)
     except errors.RaiseException as exception:
         # SQLSTATE P0001: RAISE EXCEPTION in one of our own functions, such as
         # "Unknown policy number...". The message is written for the model, so it's
@@ -57,10 +58,12 @@ async def audited_call(
     try:
         await call_function(
             pool,
-            caller,
+            caller.key,
             "write_audit",
             {
-                "caller": caller,
+                # The readable name. write_audit records the key itself, from
+                # the setting call_function made.
+                "caller": caller.name,
                 "tool_name": function,
                 # default=str: UUIDs and dates are written as text.
                 "arguments": Jsonb(
@@ -82,7 +85,7 @@ async def audited_call(
     # audit row. (One error message repeats the argument it rejected.)
     logger.info(
         "Tool call: caller=%s tool=%s rows=%s ms=%s succeeded=%s",
-        caller,
+        caller.name,
         function,
         len(rows) if rows is not None else None,
         duration_ms,

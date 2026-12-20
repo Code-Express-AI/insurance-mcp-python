@@ -1,5 +1,8 @@
 # Secrets: connection strings, passwords, tokens
 .env
+.env.*
+!.env.example
+!.env.cloud.example
 
 # Private: Claude's project instructions, notes and the security review
 CLAUDE.md
@@ -27,3 +30,6 @@ __pycache__/
 
 # macOS Finder files
 .DS_Store
+
+# Screenshots before private details are blanked out
+docs/guides/images/raw/

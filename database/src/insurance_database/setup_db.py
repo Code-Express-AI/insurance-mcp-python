@@ -1,7 +1,7 @@
 """Build the database from scratch: run the files in sql/ in order, set the
 reader password, then load the data.
 
-Run it with:  uv run python -m insurance_database.setup_db [--size small]
+Run it with:  uv run python -m insurance_database.setup_db [--size small] [--plain-password]
 
 It connects as the admin role, using ADMIN_DATABASE_URL from .env. It drops and
 recreates everything it owns, so it's safe to run again to start over.
@@ -68,10 +68,36 @@ def reader_password(reader_database_url: str) -> str:
     return password
 
 
-def setup_database(admin_database_url: str, reader_database_url: str, size: str = "full") -> None:
+def check_reader_login(reader_database_url: str) -> None:
+    """Log in once as mcp_reader, so a mistake in READER_DATABASE_URL shows up now.
+
+    Everything else here connects as the admin. Without this, a wrong host name
+    would go unnoticed until the MCP server starts.
+    """
+    try:
+        psycopg.connect(reader_database_url, connect_timeout=10).close()
+    except psycopg.OperationalError as error:
+        # The first line only: a hosted database can have several addresses, and
+        # psycopg repeats the error for each one.
+        reason = str(error).splitlines()[0]
+        raise SetupError(
+            "The database is built, but READER_DATABASE_URL can't connect to it.\n"
+            f"{reason}\n"
+            "It should be the same as ADMIN_DATABASE_URL, except for the user name and password.\n"
+            "Check for extra characters around the @, then run this command again."
+        ) from None
+
+
+def setup_database(
+    admin_database_url: str,
+    reader_database_url: str,
+    size: str = "full",
+    plain_password: bool = False,
+) -> None:
     """Run every file in sql/ in order, set the reader password, and load `size` data.
 
-    All in one transaction: if any step fails, nothing changes.
+    All in one transaction: if any step fails, nothing changes. Then check that
+    mcp_reader can log in.
     """
     password = reader_password(reader_database_url)
 
@@ -84,14 +110,19 @@ def setup_database(admin_database_url: str, reader_database_url: str, size: str 
         # is, the password would be in the SQL text, and a database that logs
         # its statements (log_statement = 'ddl', common on hosted ones) would
         # write it to the log. PostgreSQL stores a SCRAM hash exactly as it's given.
-        verifier = conn.pgconn.encrypt_password(password.encode(), b"mcp_reader", b"scram-sha-256")
+        # Neon refuses a hash, so --plain-password skips this.
+        if not plain_password:
+            verifier = conn.pgconn.encrypt_password(
+                password.encode(), b"mcp_reader", b"scram-sha-256"
+            )
+            password = verifier.decode()
         # ALTER ROLE can't take a $1 parameter like a query can, so psycopg
         # quotes it safely as a literal instead.
-        conn.execute(
-            sql.SQL("alter role mcp_reader password {}").format(sql.Literal(verifier.decode()))
-        )
+        conn.execute(sql.SQL("alter role mcp_reader password {}").format(sql.Literal(password)))
 
         load_data(conn, size)
+
+    check_reader_login(reader_database_url)
     print("Database ready.")
 
 
@@ -105,11 +136,21 @@ def main() -> None:
         default="full",
         help="full for the demos (the default), small for a quick load",
     )
+    parser.add_argument(
+        "--plain-password",
+        action="store_true",
+        help="send the mcp_reader password without hashing it first, which Neon needs",
+    )
     args = parser.parse_args()
 
     settings = SetupSettings()
     try:
-        setup_database(settings.admin_database_url, settings.reader_database_url, args.size)
+        setup_database(
+            settings.admin_database_url,
+            settings.reader_database_url,
+            args.size,
+            args.plain_password,
+        )
     except SetupError as error:
         sys.exit(f"Setup stopped: {error}")
 

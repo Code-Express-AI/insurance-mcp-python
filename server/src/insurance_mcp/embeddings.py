@@ -5,8 +5,13 @@ The same model must make both the stored embeddings and the embedding of each
 question, or the numbers can't be compared. So the model is fixed here, once.
 """
 
+import os
 from functools import cache
 from pathlib import Path
+
+# onnxruntime, which runs the model, sends usage data to Microsoft unless this
+# is set before it's imported. fastembed imports it, so this line comes first.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
 from fastembed import TextEmbedding
 from psycopg.types.numeric import Float4

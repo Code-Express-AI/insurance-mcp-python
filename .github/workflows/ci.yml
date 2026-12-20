@@ -40,6 +40,22 @@ jobs:
       - name: Test
         run: uv run pytest
 
+  # Fails if a package in uv.lock has a known vulnerability. It's a job of its own,
+  # so it's easy to tell from a failing test: it can fail when nobody changed the
+  # code, because a vulnerability was announced since the last run.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+      # The command is still experimental: the flag says we know.
+      - name: Check the packages for known vulnerabilities
+        run: uv audit --locked --preview-features audit-command
+
   # The planted demo facts that compare against the random data (the most
   # expensive shop, the busiest adjuster) only mean something on full data.
   # So does the 20-page limit on search_claims: small data has fewer pages.
