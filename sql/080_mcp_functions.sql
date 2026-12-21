@@ -57,6 +57,9 @@ declare
     v_previous_hash text;
     v_occurred_at timestamptz;
     v_arguments jsonb := p_arguments;
+    -- The key row-level security used for this call, read from the setting
+    -- the server made (060_row_security.sql), so the log records exactly that.
+    v_caller_key text := left(coalesce(current_setting('mcp.caller_key', true), ''), 100);
 begin
     -- Without this lock, two calls at the same moment could both chain to the
     -- same previous row. The number is arbitrary: only this function uses it.
@@ -78,14 +81,14 @@ begin
     end if;
 
     insert into insurance.audit_log (
-        occurred_at, caller, tool_name, arguments, rows_returned, duration_ms,
+        occurred_at, caller, caller_key, tool_name, arguments, rows_returned, duration_ms,
         succeeded, error, previous_hash, row_hash
     )
     values (
-        v_occurred_at, left(p_caller, 100), left(p_tool_name, 100), v_arguments,
+        v_occurred_at, left(p_caller, 100), v_caller_key, left(p_tool_name, 100), v_arguments,
         p_rows_returned, p_duration_ms, p_succeeded, left(p_error, 500), v_previous_hash,
         insurance.audit_row_hash(
-            v_previous_hash, v_occurred_at, left(p_caller, 100), left(p_tool_name, 100),
+            v_previous_hash, v_occurred_at, left(p_caller, 100), v_caller_key, left(p_tool_name, 100),
             v_arguments, p_rows_returned, p_duration_ms, p_succeeded, left(p_error, 500))
     );
 end;

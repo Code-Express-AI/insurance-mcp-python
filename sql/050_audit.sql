@@ -16,7 +16,8 @@ set role insurance_owner;
 create table insurance.audit_log (
     id            bigint generated always as identity primary key,
     occurred_at   timestamptz not null,   -- set by write_audit, never passed in
-    caller        text not null,          -- the token's name, such as local
+    caller        text not null,          -- who called, readable: a token's name such as local, or a username
+    caller_key    text not null,          -- the key row-level security used: the same name, or the user's sub
     tool_name     text not null,
     arguments     jsonb not null,
     rows_returned integer,
@@ -36,6 +37,7 @@ create function insurance.audit_row_hash(
     p_previous_hash text,
     p_occurred_at   timestamptz,
     p_caller        text,
+    p_caller_key    text,
     p_tool_name     text,
     p_arguments     jsonb,
     p_rows_returned integer,
@@ -52,6 +54,7 @@ as $$
         p_previous_hash,
         to_char(p_occurred_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
         p_caller,
+        p_caller_key,
         p_tool_name,
         p_arguments,
         p_rows_returned,
@@ -99,7 +102,7 @@ begin
     for v_row in select * from insurance.audit_log as a order by a.id loop
         if v_row.previous_hash is distinct from v_previous_hash
            or v_row.row_hash <> insurance.audit_row_hash(
-                v_row.previous_hash, v_row.occurred_at, v_row.caller, v_row.tool_name,
+                v_row.previous_hash, v_row.occurred_at, v_row.caller, v_row.caller_key, v_row.tool_name,
                 v_row.arguments, v_row.rows_returned, v_row.duration_ms,
                 v_row.succeeded, v_row.error)
         then
@@ -116,7 +119,7 @@ $$;
 grant insert on insurance.audit_log to mcp_owner;
 grant select (id, row_hash) on insurance.audit_log to mcp_owner;
 grant execute on function insurance.audit_row_hash(
-    text, timestamptz, text, text, jsonb, integer, integer, boolean, text
+    text, timestamptz, text, text, text, jsonb, integer, integer, boolean, text
 ) to mcp_owner;
 
 reset role;

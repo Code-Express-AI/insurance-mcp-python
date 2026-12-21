@@ -3,6 +3,7 @@
 import datetime
 import logging
 
+import psycopg
 import pytest
 
 from insurance_database.generate.config import AS_OF_DATE
@@ -16,7 +17,7 @@ pytestmark = pytest.mark.anyio
 
 def latest_audit_row(admin) -> dict:
     cursor = admin.execute(
-        "select caller, tool_name, arguments, rows_returned, succeeded, error"
+        "select caller, caller_key, tool_name, arguments, rows_returned, succeeded, error"
         " from insurance.audit_log order by id desc limit 1"
     )
     return dict(zip([column.name for column in cursor.description], cursor.fetchone(), strict=True))
@@ -49,12 +50,27 @@ async def test_every_tool_call_writes_one_audit_row_with_the_caller(settings, ad
     assert audit_row_count(admin) == before + 1
     assert latest_audit_row(admin) == {
         "caller": "local",
+        "caller_key": "local",
         "tool_name": "get_dataset_info",
         "arguments": {},
         "rows_returned": 1,
         "succeeded": True,
         "error": None,
     }
+
+
+async def test_a_tool_call_works_after_the_database_drops_its_connections(settings, superuser_url):
+    # What a hosted database such as Neon does when it goes to sleep.
+    async with connect(settings) as client:
+        with psycopg.connect(superuser_url) as superuser:
+            dropped = superuser.execute(
+                "select pg_terminate_backend(pid) from pg_stat_activity"
+                " where usename = 'mcp_reader'"
+            ).fetchall()
+        result = await client.call_tool("get_dataset_info", {})
+
+    assert dropped  # the server did have a connection to lose
+    assert not result.is_error
 
 
 async def test_every_tool_is_marked_read_only(settings):

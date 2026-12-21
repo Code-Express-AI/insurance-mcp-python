@@ -4,7 +4,10 @@
 -- so no mcp function can forget the check, and a new one gets it for free.
 --
 -- Who's calling: before every call, the MCP server runs
---     select set_config('mcp.caller_key', '<token name>', true);
+--     select set_config('mcp.caller_key', '<caller key>', true);
+-- The caller key is a token's name, such as claude, or with Cognito sign-in,
+-- the person's sub: a random id that never changes, such as
+-- 'a1b2c3d4-5678-90ab-cdef-1234567890ab'. Add a person's states with their sub.
 -- and the policies read it back with current_setting('mcp.caller_key', true).
 -- true means the setting ends with the transaction, so a pooled connection
 -- can't hand one caller's key to the next. No key, an empty key or a key with

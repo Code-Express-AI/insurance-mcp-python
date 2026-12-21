@@ -267,7 +267,7 @@ PostgreSQL has no built-in column masking. We mask **inside the functions**, wit
 
 **Status:** Agreed
 
-Table `insurance.audit_log`: `id`, `occurred_at`, `caller` (the token's name, such as `local` or `claude`: see spec decision 4), `tool_name`, `arguments` (`jsonb`), `rows_returned`, `duration_ms`, `succeeded`, `error`, `previous_hash`, `row_hash`.
+Table `insurance.audit_log`: `id`, `occurred_at`, `caller` (who called, readable: the token's name, such as `local` or `claude`, or with Cognito sign-in a username: see spec decision 4), `caller_key` (the key row-level security used, decision 15: the same name, or the person's `sub`), `tool_name`, `arguments` (`jsonb`), `rows_returned`, `duration_ms`, `succeeded`, `error`, `previous_hash`, `row_hash`.
 
 PostgreSQL has no built-in append-only tables, so the log is built from three parts:
 
@@ -281,6 +281,7 @@ PostgreSQL has no built-in append-only tables, so the log is built from three pa
 
 - One row per tool call, written by the server **after** the tool's function runs, as a separate statement outside the tool's transaction. A failed tool call is still recorded.
 - `occurred_at` is set by the database, not passed in, so the caller can't fake it.
+- `caller_key` isn't passed in either: `write_audit` reads it from `mcp.caller_key`, the setting the server made for this call (decision 15). So the log records exactly the key the data was filtered by. `caller` is passed in, because the database has no other way to know a readable name. The hash covers both.
 - `arguments` is capped at 4,000 characters and `error` at 500. Append-only means junk can never be removed, so caps stop the table growing without limit.
 - `error` holds the short error only (decision 8). Stack traces go to the server log.
 - **Requests that never reach a tool** (bad token, rate limited, malformed) go to the server's app log, not this table. Anyone on the internet can send a bad token, and an append-only table must not fill up with their junk.
@@ -331,9 +332,10 @@ The exact numbers are to be confirmed once the functions exist.
 - **Numbered in tens,** so a file can go between two others without renaming the rest (decision 17).
 - **One small Python setup command runs the files in order**, connecting as the admin role through a connection string in `.env`. It's the same command for Docker and Neon. We don't use Docker's `/docker-entrypoint-initdb.d`, because it only exists in Docker. We don't use `psql` either, because many Windows users won't have it installed, and the project needs Python anyway.
 - The `.sql` files are plain SQL with no `psql` commands, so any tool can run them.
-- **The `mcp_reader` password** comes from `.env`. The setup command sets it after running the files. It hashes the password first (SCRAM-SHA-256, as psql's `\password` does), so only the hash reaches the database: a database that logs its statements, as hosted ones often do, would otherwise write the password to its log. No password is ever written in a committed file. **The setup refuses a password shorter than 24 characters**, so nobody uses `password123`, even locally.
+- **The `mcp_reader` password** comes from `.env`. The setup command sets it after running the files. It hashes the password first (SCRAM-SHA-256, as psql's `\password` does), so only the hash reaches the database: a database that logs its statements, as hosted ones often do, would otherwise write the password to its log. No password is ever written in a committed file. **`--plain-password` sends it without hashing** (Agreed, 2026-12-16), because Neon refuses a hash ("Neon only supports being given plaintext passwords"). It's an option rather than the default, so everyone else keeps the password out of the database's log. Use it only over an encrypted connection. **The setup refuses a password shorter than 24 characters**, so nobody uses `password123`, even locally.
 - **To start again:** the setup drops and recreates the `insurance` and `mcp` schemas and the three roles it creates (`insurance_owner`, `mcp_owner`, `mcp_reader`). That works on any host. No `docker compose down -v` is needed, though it still works locally.
 - The setup command then runs the data generator by default ([data-generator-spec.md](data-generator-spec.md)), which also connects as the admin role. Nothing else uses the admin role.
+- **Last, it logs in once as `mcp_reader`** (Agreed, Liam, 2026-12-17). Everything before this connects as the admin, so a mistake in `READER_DATABASE_URL`, such as a wrong host name, would otherwise go unnoticed until the MCP server starts.
 
 ## 13. Tests that prove the lockdown
 
@@ -392,7 +394,7 @@ The tests use a throwaway container by default. Because nothing is Docker-specif
 
 - **No real superuser.** The admin role (`neondb_owner`) can create roles and schemas but isn't a superuser. Decisions 2 and 12 are written so that's enough.
 - **No Docker init scripts.** Handled by the Python setup command (decision 12).
-- **The connection string uses TLS and checks the certificate** (`sslmode=verify-full`). `sslmode=require` encrypts the connection but doesn't check who's at the other end, so someone in between could pretend to be the database. Neon's own docs recommend `verify-full`. The server and tools read one connection string from `.env` and never build it from parts, so this is just a different value.
+- **The connection string uses TLS and channel binding** (`sslmode=require&channel_binding=require`), which is how Neon gives it to you. `sslmode=require` alone encrypts the connection but doesn't check who's at the other end. With channel binding, the database must also prove, over that same encrypted connection, that it holds the password's stored hash, so someone in between can't pretend to be the database. (Changed on 2026-12-17, Liam. It was `sslmode=verify-full`, which is also safe, but needs a list of trusted certificates in a file, and so an extra setup step.) The server and tools read one connection string from `.env` and never build it from parts, so this is just a different value.
 - **Use Neon's direct connection, not the pooled one.** The pooled connection goes through PgBouncer, which adds rules about session settings and prepared statements. At our traffic, the direct connection is simpler and enough.
 - **The database is on the public internet.** Locally, only your machine can reach it. On Neon, anyone can try to connect, so the `mcp_reader` password must be long and random, and the docs say so. (Neon's IP allow-list may be a paid feature: check the current plans.)
 - **Extensions:** pgvector is available on Neon. Anything else we use must be too.
@@ -416,7 +418,7 @@ select set_config('mcp.caller_key', 'copilot', true);   -- true: only until the 
 select * from mcp.find_customers('Garcia');
 ```
 
-The policies read it back with `current_setting('mcp.caller_key', true)`. With named tokens, the key is the token's name. If the server is ever hosted with a sign-in provider such as Entra ID, Okta or Auth0, only the server changes: the key becomes the provider's stable user id, and the SQL stays the same ([server-spec.md](server-spec.md), decision 5).
+The policies read it back with `current_setting('mcp.caller_key', true)`. With named tokens, the key is the token's name. With Cognito sign-in (guide 8), it's the person's `sub`, a random id that never changes, even if their username does. Only the server changes: the SQL stays the same ([server-spec.md](server-spec.md), decision 5). To give a signed-in person states, add rows for their `sub`, which the Cognito console shows on the user's page.
 
 This is the standard PostgreSQL pattern. PostgREST and Supabase do the same thing: the server sets the verified identity with `set_config(..., true)` on each transaction, and RLS policies read it.
 

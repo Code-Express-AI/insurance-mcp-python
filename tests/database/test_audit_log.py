@@ -54,6 +54,33 @@ def test_verify_reports_the_row_that_was_edited(admin_url, audit_rows):
         conn.rollback()
 
 
+def test_the_log_records_the_caller_key_that_row_level_security_used(admin, reader_as):
+    # The server passes a readable name, and write_audit reads the key from the
+    # setting the server made, so a key can't be logged that wasn't used.
+    reader_as("a1b2c3d4-sub-of-a-signed-in-person").execute(
+        "select mcp.write_audit('paddy-paws', 'get_dataset_info', '{}', 1, 5, true, null)"
+    )
+
+    row = admin.execute(
+        "select caller, caller_key from insurance.audit_log order by id desc limit 1"
+    ).fetchone()
+    assert row == ("paddy-paws", "a1b2c3d4-sub-of-a-signed-in-person")
+
+
+def test_verify_reports_a_row_whose_caller_key_was_edited(admin_url, audit_rows):
+    with psycopg.connect(admin_url) as conn:
+        first, middle, last = latest_ids(conn, 3)
+        conn.execute(
+            "alter table insurance.audit_log disable trigger audit_log_no_update_or_delete"
+        )
+        conn.execute(
+            "update insurance.audit_log set caller_key = 'someone else' where id = %s", [middle]
+        )
+
+        assert conn.execute("select insurance.verify_audit_log()").fetchone()[0] == middle
+        conn.rollback()
+
+
 def test_verify_reports_the_row_after_a_deleted_one(admin_url, audit_rows):
     with psycopg.connect(admin_url) as conn:
         first, middle, last = latest_ids(conn, 3)
