@@ -114,8 +114,6 @@ Here are those layers on a tool call's path, from the assistant, through the MCP
 
 ![A tool call's path from VS Code through the MCP server to PostgreSQL, with the security checks it passes in each](docs/guides/images/architecture.png)
 
-"Impossible" means through this server: no tool can change the data, and the database login can only run the read-only functions behind the tools and the one that writes the audit log. Prompt injection can still mislead the assistant or leak what it reads: see the [honest limits](docs/guides/05-prompt-injection.md#honest-limits).
-
 More questions to try, the tests, and a fix for every step are in [guide 1](docs/guides/01-quickstart-help.md). Stuck? Start there.
 
 ## Quickstart part 2: search by meaning (RAG)
