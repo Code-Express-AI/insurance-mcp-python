@@ -110,6 +110,12 @@ No tool can change a claim, and even if one tried, the database wouldn't let it.
 | 5 | **What can leak** | Emails and driver's license numbers are masked. Phone numbers, emails and the customer's street address in free text are redacted. Internal ids never leave the database, and unexpected errors become a generic message. | [Database reference](docs/guides/database-reference.md#the-tables) |
 | 6 | **What's recorded** | Every tool call goes into an append-only audit log with a hash chain, so tampering can be detected. If the audit row can't be written, the answer isn't returned. | [Guide 6](docs/guides/06-database-deep-dive.md#the-audit-log) |
 
+Here are those layers on a tool call's path, from the assistant, through the MCP server, to PostgreSQL:
+
+![A tool call's path from VS Code through the MCP server to PostgreSQL, with the security checks it passes in each](docs/guides/images/architecture.png)
+
+"Impossible" means through this server: no tool can change the data, and the database login can only run the read-only functions behind the tools and the one that writes the audit log. Prompt injection can still mislead the assistant or leak what it reads: see the [honest limits](docs/guides/05-prompt-injection.md#honest-limits).
+
 More questions to try, the tests, and a fix for every step are in [guide 1](docs/guides/01-quickstart-help.md). Stuck? Start there.
 
 ## Quickstart part 2: search by meaning (RAG)
