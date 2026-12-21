@@ -70,7 +70,9 @@ Cognito sets up the user pool and its first app client together. It calls the ap
 
    ![Configure options, with Username ticked, self-registration unticked and email chosen](images/08-cognito-options.png)
 
-   > **These three can't be changed later.** To change them, you'd have to delete the user pool and start again.
+   > **The sign-in identifiers and the required attributes can't be changed later.** To change them, you'd have to delete the user pool and start again.
+   >
+   > **Self-registration can be changed.** If you left it on, open the user pool, click **Sign-up** in the menu, and find **Self-service sign-up** at the bottom of the page. Click **Edit**, switch self-registration off and save. **Self-registration** should then say **Disabled**.
 
 6. **Add a return URL:** leave it empty. You'll set it in [step 4](#4-set-the-callback-url-and-the-scope).
 7. Click **Create user directory**.
@@ -228,7 +230,7 @@ In Lambda, open your function, then **Configuration** > **Environment variables*
 
 3. Leave `READER_DATABASE_URL` and `ALLOWED_HOSTS` as they are, and click **Save**.
 
-[Wake it up](07-deploying-to-the-cloud.md#9-wake-it-up) as in guide 7: `/health` should say `{"status":"ok"}`. If it doesn't, the logs name the setting that's wrong.
+[Wake it up](07-deploying-to-the-cloud.md#9-wake-it-up) as in guide 7: `/health` should say `{"status":"ok"}`. If you get an error instead, open **Monitor** > **View CloudWatch logs** in your Lambda function. A wrong setting is named there, without showing its value.
 
 The image doesn't change: the same code runs with tokens or with Cognito, depending on its settings.
 

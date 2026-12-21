@@ -2,7 +2,7 @@
 
 ## Document scope
 
-This is the guide for video 7, where we deploy the MCP server to the cloud. It's in two parts:
+This is the guide for [video 7 on YouTube](https://www.youtube.com/watch?v=6GJ-5vV_nPM), where we deploy the MCP server to the cloud. It's in two parts:
 
 1. **The database,** deployed to [Neon](#neon).
 2. **The MCP server,** deployed to [AWS](#aws) as a Lambda function. Clients connect with bearer tokens, as they do now in your local setup. Signing in with OAuth is covered in guide 8, but you'll need to complete the setup in this guide first.
