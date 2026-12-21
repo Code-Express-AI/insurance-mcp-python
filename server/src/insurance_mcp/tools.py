@@ -88,7 +88,7 @@ async def run(
     """Call mcp.<function> for the current tool call, with an audit row.
 
     The connection pool comes from the server's lifespan (main.py), and the
-    caller's name from the token check (main.py), which put it on the request.
+    caller from the token check (main.py), which put it on the request.
     `audit_as`: what the audit row records, if not the arguments themselves.
     """
     pool = ctx.request_context.lifespan_context
@@ -421,7 +421,7 @@ async def reject_unknown_arguments(ctx, call_next):
                 # the caller's text, and could be very long.
                 logger.warning(
                     "Rejected argument: caller=%s tool=%s argument=%r problem=unknown argument",
-                    ctx.request.state.caller,
+                    ctx.request.state.caller.name,
                     tool,
                     unknown[0][:100],
                 )

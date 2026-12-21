@@ -1,0 +1,8 @@
+# Leave everything out of the image, then list what the Dockerfile needs.
+# This way .env and its passwords can't get in by mistake.
+*
+!pyproject.toml
+!uv.lock
+!server/
+!database/pyproject.toml
+**/__pycache__/

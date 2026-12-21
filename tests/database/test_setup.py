@@ -40,3 +40,17 @@ def test_setup_can_run_again_to_start_over(admin_url, reader_url):
     setup_database(admin_url, reader_url, size="small")
     with psycopg.connect(reader_url) as reader:
         reader.execute("select * from mcp.get_dataset_info()")
+
+
+def test_mcp_reader_can_log_in_after_setup_with_a_plain_password(admin_url, reader_url):
+    # --plain-password, for Neon: PostgreSQL does the hashing instead of us.
+    setup_database(admin_url, reader_url, size="small", plain_password=True)
+    with psycopg.connect(reader_url) as reader:
+        reader.execute("select * from mcp.get_dataset_info()")
+
+
+def test_a_reader_url_that_cannot_connect_is_a_short_message(admin_url, reader_url):
+    # A slip when pasting: part of the old password left in front of the host name.
+    stray_text = reader_url.replace("@", "@N@")
+    with pytest.raises(SetupError, match="READER_DATABASE_URL can't connect"):
+        setup_database(admin_url, stray_text, size="small")

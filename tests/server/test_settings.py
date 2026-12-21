@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from insurance_mcp.auth import new_token
-from insurance_mcp.settings import Settings
+from insurance_mcp.settings import EXAMPLE_TOKEN, Settings
 
 
 def make_settings(**values) -> Settings:
@@ -33,6 +33,67 @@ def test_the_server_refuses_to_start_with_a_malformed_token_setting(tokens):
 def test_the_server_refuses_to_start_with_a_token_name_used_twice():
     with pytest.raises(ValidationError, match="used twice"):
         make_settings(mcp_tokens=f"claude:{new_token()},claude:{new_token()}")
+
+
+def test_the_server_refuses_the_example_token_when_other_machines_can_connect():
+    with pytest.raises(ValidationError, match="example token"):
+        make_settings(mcp_tokens=f"local:{EXAMPLE_TOKEN}", host="0.0.0.0")
+
+
+def test_a_settings_error_never_shows_the_tokens_or_the_connection_string():
+    with pytest.raises(ValidationError) as error:
+        make_settings(mcp_tokens=f"local:{EXAMPLE_TOKEN}", host="0.0.0.0")
+    with pytest.raises(ValidationError) as short_token_error:
+        make_settings(mcp_tokens="claude:too-short")
+
+    assert EXAMPLE_TOKEN not in str(error.value)
+    assert "postgresql://" not in str(error.value)
+    assert "too-short" not in str(short_token_error.value)
+
+
+POOL = "eu-north-1_AbCdEfGhI"
+SERVER_URL = "https://abc123.lambda-url.eu-north-1.on.aws/mcp"
+
+
+def test_the_server_accepts_cognito_settings_without_tokens():
+    settings = make_settings(cognito_user_pool_id=POOL, mcp_server_url=SERVER_URL)
+
+    assert settings.mcp_tokens is None
+
+
+def test_the_server_refuses_to_start_with_both_tokens_and_cognito():
+    # A token left over from testing must not open a server that needs a sign-in.
+    with pytest.raises(ValidationError, match="not both"):
+        make_settings(
+            mcp_tokens=f"claude:{new_token()}", cognito_user_pool_id=POOL, mcp_server_url=SERVER_URL
+        )
+
+
+@pytest.mark.parametrize(
+    "cognito", [{"cognito_user_pool_id": POOL}, {"mcp_server_url": SERVER_URL}]
+)
+def test_the_server_refuses_to_start_with_half_of_the_cognito_settings(cognito):
+    with pytest.raises(ValidationError, match="needs both"):
+        make_settings(**cognito)
+
+
+def test_the_server_refuses_to_start_with_no_way_to_sign_in():
+    with pytest.raises(ValidationError, match="Set MCP_TOKENS, or"):
+        make_settings()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://abc123.lambda-url.eu-north-1.on.aws/mcp",
+        "https://abc123.lambda-url.eu-north-1.on.aws/mcp/",
+        "https://abc123.lambda-url.eu-north-1.on.aws",
+    ],
+    ids=["http", "trailing-slash", "no-mcp"],
+)
+def test_the_server_refuses_a_server_url_that_no_token_could_match(url):
+    with pytest.raises(ValidationError, match="must start with https:// and end with /mcp"):
+        make_settings(cognito_user_pool_id=POOL, mcp_server_url=url)
 
 
 def test_allowed_hosts_are_read_as_a_list():

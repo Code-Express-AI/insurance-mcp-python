@@ -120,6 +120,33 @@ async def test_the_11th_bad_token_in_a_minute_from_one_address_gets_429(settings
     assert statuses == [401] * 10 + [429]
 
 
+async def send_bad_tokens_from_12_addresses(settings) -> list[int]:
+    """The statuses of 12 bad-token requests, each with another address in AWS's header."""
+    async with serve(settings) as http:
+        responses = [
+            await post(
+                http,
+                json.dumps(LIST_TOOLS),
+                {
+                    "Authorization": "Bearer wrong-token-0123456789abcdefghijklmnop",
+                    "x-amzn-request-context": json.dumps({"http": {"sourceIp": f"192.0.2.{n}"}}),
+                },
+            )
+            for n in range(12)
+        ]
+    return [response.status_code for response in responses]
+
+
+async def test_on_lambda_bad_tokens_are_counted_by_the_address_aws_reports(settings):
+    settings = settings.model_copy(update={"aws_lambda_function_name": "insurance-mcp"})
+
+    assert await send_bad_tokens_from_12_addresses(settings) == [401] * 12
+
+
+async def test_off_lambda_a_client_cant_dodge_the_limit_with_the_aws_header(settings):
+    assert await send_bad_tokens_from_12_addresses(settings) == [401] * 10 + [429] * 2
+
+
 # Host and origin (the SDK's checks) -------------------------------------------------
 
 
