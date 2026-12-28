@@ -52,9 +52,14 @@ jobs:
 
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
-      # The command is still experimental: the flag says we know.
+      # The command is still experimental: the preview flag says we know.
+      # The ignored advisory is a crash in Pillow's ImageMath, which we don't use.
+      # It has no fix yet. When it does, this job fails again: upgrade Pillow and
+      # remove the ignore.
       - name: Check the packages for known vulnerabilities
-        run: uv audit --locked --preview-features audit-command
+        run: >-
+          uv audit --locked --preview-features audit-command
+          --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
 
   # The planted demo facts that compare against the random data (the most
   # expensive shop, the busiest adjuster) only mean something on full data.
