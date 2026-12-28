@@ -2,7 +2,7 @@
 
 ## Document scope
 
-This is the guide for video 8, where people sign in to the MCP server with their own username and password, instead of using a shared bearer token. The sign-in pages come from [Amazon Cognito](https://aws.amazon.com/cognito/), AWS's sign-in service.
+This is the guide for [video 8 on YouTube](https://www.youtube.com/watch?v=qlsZqVhp_DI), where people sign in to the MCP server with their own username and password, instead of using a shared bearer token. The sign-in pages come from [Amazon Cognito](https://aws.amazon.com/cognito/), AWS's sign-in service.
 
 You need [guide 7](07-deploying-to-the-cloud.md) done first: the database on Neon and the server on AWS Lambda.
 
