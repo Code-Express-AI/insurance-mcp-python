@@ -110,6 +110,10 @@ No tool can change a claim, and even if one tried, the database wouldn't let it.
 | 5 | **What can leak** | Emails and driver's license numbers are masked. Phone numbers, emails and the customer's street address in free text are redacted. Internal ids never leave the database, and unexpected errors become a generic message. | [Database reference](docs/guides/database-reference.md#the-tables) |
 | 6 | **What's recorded** | Every tool call goes into an append-only audit log with a hash chain, so tampering can be detected. If the audit row can't be written, the answer isn't returned. | [Guide 6](docs/guides/06-database-deep-dive.md#the-audit-log) |
 
+Here are those layers on a tool call's path, from the assistant, through the MCP server, to PostgreSQL:
+
+![A tool call's path from VS Code through the MCP server to PostgreSQL, with the security checks it passes in each](docs/guides/images/architecture.png)
+
 More questions to try, the tests, and a fix for every step are in [guide 1](docs/guides/01-quickstart-help.md). Stuck? Start there.
 
 ## Quickstart part 2: search by meaning (RAG)
@@ -167,6 +171,7 @@ You have a working system. The [video series](https://www.youtube.com/playlist?l
 | 5 | [Watch](https://www.youtube.com/watch?v=954PblYsFmI) (6:46) | [Prompt injection and honest limits](docs/guides/05-prompt-injection.md) | Prompt injection and the lethal trifecta, tried live on planted claim notes, and every honest limit in one place |
 | 6 | [Watch](https://www.youtube.com/watch?v=2cT9HTYrKJc) (9:09) | [Database deep dive](docs/guides/06-database-deep-dive.md) | Row-level security, so Claude Code and Copilot ask the same question and get different answers, a tamper-evident audit log, and a database login that can run the functions but can't read a single table |
 | 7 | [Watch](https://www.youtube.com/watch?v=6GJ-5vV_nPM) (12:27) | [Deploying to the cloud](docs/guides/07-deploying-to-the-cloud.md) | Deploy a secure MCP server to AWS for free: the database on Neon, the server on AWS Lambda, and Claude Code and Copilot connected to it with bearer tokens |
+| 8 | [Watch](https://www.youtube.com/watch?v=qlsZqVhp_DI) (14:40) | [Signing in with OAuth](docs/guides/08-signing-in.md) | Add OAuth sign-in to your MCP server on AWS, with Amazon Cognito and CIMD: people sign in with their own username and password instead of a shared token, and PostgreSQL shows each person only their own customers |
 | A | No video | [Server security](docs/guides/appendix-a-server-security.md) | Appendix: tokens, rate limits, host checks and argument checks, with a few attacks to fire yourself |
 
 [Using this with your own data](docs/guides/using-your-own-data.md) explains how to apply this to a real company's data, and [guide 5](docs/guides/05-prompt-injection.md#honest-limits) lists the honest limits in one place. The specs in [docs/specs/](docs/specs/spec.md) record every design decision, and why it was made.
