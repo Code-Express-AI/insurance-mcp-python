@@ -11,7 +11,7 @@ dependencies = [
     # For the embedding model in insurance_mcp.embeddings, the one module both share.
     "insurance-mcp",
     "fastembed>=0.9.1",
-    "psycopg[binary]>=3.3.8",
+    "psycopg[binary]>=3.3.11",
     "pydantic-settings>=2.16.2",
 ]
 
